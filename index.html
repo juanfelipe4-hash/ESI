@@ -1,0 +1,954 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ESI Inclusiva</title>
+    <script
+      crossorigin
+      src="https://unpkg.com/react@18/umd/react.production.min.js"
+    ></script>
+    <script
+      crossorigin
+      src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"
+    ></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 20px;
+        transition:
+          background 0.3s ease,
+          color 0.3s ease;
+      }
+
+      body.dark-mode {
+        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        color: #e0e0e0;
+      }
+
+      #root {
+        max-width: 1000px;
+        margin: 0 auto;
+      }
+
+      .container {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        overflow: hidden;
+        transition:
+          background 0.3s ease,
+          color 0.3s ease;
+      }
+
+      body.dark-mode .container {
+        background: #2d2d44;
+        color: #e0e0e0;
+      }
+
+      .header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 40px 20px;
+        text-align: center;
+      }
+
+      .header h1 {
+        font-size: 2.5em;
+        margin-bottom: 10px;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+      }
+
+      .header p {
+        font-size: 1.1em;
+        opacity: 0.95;
+      }
+
+      .theme-controls {
+        display: flex;
+        gap: 10px;
+        padding: 15px 30px;
+        background: #f8f9fa;
+        border-bottom: 1px solid #e9ecef;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+      }
+
+      body.dark-mode .theme-controls {
+        background: #1a1a2e;
+        border-bottom-color: #444;
+      }
+
+      .theme-btn {
+        padding: 8px 16px;
+        border: 1px solid #ddd;
+        background: white;
+        color: #333;
+        border-radius: 20px;
+        cursor: pointer;
+        font-size: 0.9em;
+        transition: all 0.3s ease;
+      }
+
+      body.dark-mode .theme-btn {
+        background: #444;
+        color: #e0e0e0;
+        border-color: #666;
+      }
+
+      .theme-btn:hover {
+        background: #667eea;
+        color: white;
+        border-color: #667eea;
+      }
+
+      .nav-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 30px;
+        justify-content: center;
+        background: #f8f9fa;
+        border-bottom: 2px solid #e9ecef;
+        transition: background 0.3s ease;
+      }
+
+      body.dark-mode .nav-buttons {
+        background: #1a1a2e;
+        border-bottom-color: #444;
+      }
+
+      .nav-button {
+        padding: 12px 24px;
+        border: 2px solid #667eea;
+        background: white;
+        color: #667eea;
+        border-radius: 25px;
+        cursor: pointer;
+        font-size: 1em;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        text-transform: capitalize;
+      }
+
+      body.dark-mode .nav-button {
+        background: #444;
+        color: #a0aff7;
+        border-color: #667eea;
+      }
+
+      .nav-button:hover {
+        background: #667eea;
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+      }
+
+      .nav-button.active {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-color: transparent;
+      }
+
+      .content {
+        padding: 40px 30px;
+        min-height: 300px;
+      }
+
+      .section-title {
+        font-size: 2em;
+        color: #667eea;
+        margin-bottom: 20px;
+        text-transform: capitalize;
+      }
+
+      .section-content {
+        color: #333;
+        font-size: 1.1em;
+        line-height: 1.8;
+        margin-bottom: 25px;
+      }
+
+      body.dark-mode .section-content {
+        color: #d0d0d0;
+      }
+
+      .subsection {
+        background: #f8f9fa;
+        padding: 20px;
+        border-left: 4px solid #667eea;
+        margin: 20px 0;
+        border-radius: 8px;
+        transition:
+          background 0.3s ease,
+          color 0.3s ease;
+      }
+
+      body.dark-mode .subsection {
+        background: #3a3a52;
+        border-left-color: #a0aff7;
+      }
+
+      .subsection h3 {
+        color: #764ba2;
+        margin-bottom: 10px;
+        font-size: 1.2em;
+      }
+
+      body.dark-mode .subsection h3 {
+        color: #b8a0d1;
+      }
+
+      .subsection p {
+        color: #555;
+        line-height: 1.6;
+      }
+
+      body.dark-mode .subsection p {
+        color: #c0c0c0;
+      }
+
+      .action-buttons {
+        display: flex;
+        gap: 15px;
+        margin-top: 30px;
+        flex-wrap: wrap;
+      }
+
+      .btn {
+        padding: 14px 28px;
+        border: none;
+        border-radius: 25px;
+        font-size: 1em;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .btn-audio {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        flex: 1;
+        min-width: 150px;
+      }
+
+      .btn-audio:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+      }
+
+      .btn-copy {
+        background: #f0f0f0;
+        color: #667eea;
+        border: 2px solid #667eea;
+      }
+
+      .btn-copy:hover {
+        background: #667eea;
+        color: white;
+      }
+
+      .feedback {
+        margin-top: 15px;
+        padding: 15px;
+        border-radius: 8px;
+        background: #e7f3ff;
+        color: #0066cc;
+        display: none;
+        animation: slideIn 0.3s ease;
+      }
+
+      .feedback.show {
+        display: block;
+      }
+
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateY(-10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .emoji-icon {
+        font-size: 1.3em;
+      }
+
+      .emotion-item {
+        background: #f8f9fa;
+        border: 2px solid #e9ecef;
+        border-radius: 12px;
+        margin-bottom: 15px;
+        overflow: hidden;
+        transition: all 0.3s ease;
+      }
+
+      body.dark-mode .emotion-item {
+        background: #3a3a52;
+        border-color: #555;
+      }
+
+      .emotion-item:hover {
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+        border-color: #667eea;
+      }
+
+      .emotion-header {
+        padding: 20px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        transition: background 0.3s ease;
+      }
+
+      .emotion-header:hover {
+        background: rgba(102, 126, 234, 0.1);
+      }
+
+      body.dark-mode .emotion-header:hover {
+        background: rgba(102, 126, 234, 0.2);
+      }
+
+      .emotion-emoji {
+        font-size: 2em;
+        min-width: 50px;
+        text-align: center;
+      }
+
+      .emotion-title {
+        flex: 1;
+        font-size: 1.2em;
+        font-weight: 600;
+        color: #667eea;
+      }
+
+      body.dark-mode .emotion-title {
+        color: #a0aff7;
+      }
+
+      .emotion-toggle {
+        font-size: 1.5em;
+        color: #667eea;
+        transition: transform 0.3s ease;
+      }
+
+      .emotion-toggle.open {
+        transform: rotate(180deg);
+      }
+
+      .emotion-content {
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.3s ease;
+      }
+
+      .emotion-content.open {
+        max-height: 500px;
+      }
+
+      .emotion-details {
+        padding: 0 20px 20px 20px;
+        color: #555;
+        line-height: 1.8;
+      }
+
+      body.dark-mode .emotion-details {
+        color: #d0d0d0;
+      }
+
+      .emotion-details h4 {
+        color: #764ba2;
+        margin-top: 15px;
+        margin-bottom: 8px;
+        font-size: 1em;
+      }
+
+      body.dark-mode .emotion-details h4 {
+        color: #b8a0d1;
+      }
+
+      .emotion-details p {
+        margin: 8px 0;
+        font-size: 0.95em;
+      }
+
+      .gallery {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+        margin: 30px 0;
+      }
+
+      .gallery-item {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 12px;
+        overflow: hidden;
+        transition:
+          transform 0.3s ease,
+          box-shadow 0.3s ease;
+        cursor: pointer;
+      }
+
+      body.dark-mode .gallery-item {
+        background: linear-gradient(135deg, #3a3a52 0%, #2a2a3e 100%);
+      }
+
+      .gallery-item:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+      }
+
+      .gallery-image {
+        width: 100%;
+        height: 200px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 4em;
+        background: linear-gradient(
+          135deg,
+          rgba(102, 126, 234, 0.1) 0%,
+          rgba(118, 75, 162, 0.1) 100%
+        );
+      }
+
+      body.dark-mode .gallery-image {
+        background: linear-gradient(
+          135deg,
+          rgba(102, 126, 234, 0.2) 0%,
+          rgba(118, 75, 162, 0.2) 100%
+        );
+      }
+
+      .gallery-caption {
+        padding: 15px;
+        color: white;
+        font-weight: 600;
+        text-align: center;
+        font-size: 1em;
+      }
+
+      footer {
+        background: #f8f9fa;
+        padding: 20px;
+        text-align: center;
+        color: #666;
+        border-top: 1px solid #e9ecef;
+        font-size: 0.9em;
+        transition:
+          background 0.3s ease,
+          color 0.3s ease;
+      }
+
+      body.dark-mode footer {
+        background: #1a1a2e;
+        color: #999;
+        border-top-color: #444;
+      }
+
+      @media (max-width: 600px) {
+        .header h1 {
+          font-size: 1.8em;
+        }
+
+        .nav-button {
+          padding: 10px 16px;
+          font-size: 0.9em;
+        }
+
+        .section-title {
+          font-size: 1.5em;
+        }
+
+        .content {
+          padding: 20px 15px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="text/babel">
+      const { useState } = React;
+
+      function ESIInclusivaApp() {
+        const [section, setSection] = useState("inicio");
+        const [feedback, setFeedback] = useState("");
+        const [expandedEmotion, setExpandedEmotion] = useState(null);
+
+        React.useEffect(() => {
+          const isDarkMode = localStorage.getItem("darkMode") === "true";
+          if (isDarkMode) {
+            document.body.classList.add("dark-mode");
+          }
+        }, []);
+
+        const playAudio = (text) => {
+          if ("speechSynthesis" in window) {
+            const speech = new SpeechSynthesisUtterance(text);
+            speech.lang = "es-ES";
+            speech.rate = 0.9;
+            window.speechSynthesis.speak(speech);
+          } else {
+            alert("Tu navegador no soporta audio");
+          }
+        };
+
+        const copyToClipboard = () => {
+          const text = sections[section].main;
+          navigator.clipboard.writeText(text).then(() => {
+            setFeedback("¡Copiado al portapapeles!");
+            setTimeout(() => setFeedback(""), 3000);
+          });
+        };
+
+        const downloadPDF = () => {
+          const allContent = document.createElement("div");
+          allContent.style.padding = "20px";
+          allContent.innerHTML = `
+              <h1 style="text-align: center; color: #667eea; margin-bottom: 30px;">ESI Inclusiva - Guía Completa</h1>
+              <p style="text-align: center; margin-bottom: 40px; color: #666;">Tu guía completa sobre educación sexual integral</p>
+            `;
+
+          Object.keys(sections).forEach((key) => {
+            const sec = sections[key];
+            const sectionDiv = document.createElement("div");
+            sectionDiv.style.marginBottom = "40px";
+            sectionDiv.style.pageBreakInside = "avoid";
+
+            let html = `
+                <h2 style="color: #667eea; border-bottom: 2px solid #667eea; padding-bottom: 10px; margin-bottom: 15px;">${sec.title}</h2>
+                <p style="color: #333; line-height: 1.8; margin-bottom: 15px;">${sec.main}</p>
+              `;
+
+            if (sec.subsections) {
+              sec.subsections.forEach((sub) => {
+                html += `
+                    <div style="background: #f8f9fa; padding: 15px; margin: 15px 0; border-left: 4px solid #667eea; border-radius: 5px;">
+                      <h3 style="color: #764ba2; margin-bottom: 10px;">${sub.title}</h3>
+                      <p style="color: #555; line-height: 1.6;">${sub.content}</p>
+                    </div>
+                  `;
+              });
+            }
+
+            if (sec.gallery) {
+              html += `<p style="margin-top: 20px; margin-bottom: 10px; font-weight: bold; color: #667eea;">Recursos Visuales:</p>`;
+              html += `<div style="display: flex; flex-wrap: wrap; gap: 15px;">`;
+              sec.gallery.forEach((item) => {
+                html += `
+                    <div style="flex: 1; min-width: 120px; text-align: center; padding: 15px; background: #f0f0f0; border-radius: 8px;">
+                      <div style="font-size: 2em; margin-bottom: 8px;">${item.emoji}</div>
+                      <p style="margin: 0; font-size: 0.9em; color: #333;">${item.title}</p>
+                    </div>
+                  `;
+              });
+              html += `</div>`;
+            }
+
+            sectionDiv.innerHTML = html;
+            allContent.appendChild(sectionDiv);
+          });
+
+          const opt = {
+            margin: 10,
+            filename: "ESI-Inclusiva-Completa.pdf",
+            image: { type: "jpeg", quality: 0.98 },
+            html2canvas: { scale: 2 },
+            jsPDF: { orientation: "portrait", unit: "mm", format: "a4" },
+          };
+
+          html2pdf().set(opt).from(allContent).save();
+          setFeedback("PDF completo descargado exitosamente");
+          setTimeout(() => setFeedback(""), 3000);
+        };
+
+        const toggleDarkMode = () => {
+          const isDarkMode = document.body.classList.toggle("dark-mode");
+          localStorage.setItem("darkMode", isDarkMode);
+        };
+
+        const sections = {
+          inicio: {
+            title: "Bienvenida a ESI Inclusiva",
+            main: "Este es tu espacio seguro para aprender sobre educación sexual integral de forma inclusiva, respetuosa y científica.",
+            subsections: [
+              {
+                title: "¿Qué es la ESI?",
+                content:
+                  "La Educación Sexual Integral es un proceso educativo que te brinda información científica y te enseña a valorar tu cuerpo, tus derechos y el respeto hacia los demás.",
+              },
+              {
+                title: "¿Por qué es importante?",
+                content:
+                  "Conocer sobre tu cuerpo, emociones y derechos te permite tomar decisiones informadas y protegerte.",
+              },
+            ],
+            gallery: [
+              { emoji: "📚", title: "Educación" },
+              { emoji: "❤️", title: "Respeto" },
+              { emoji: "🔬", title: "Ciencia" },
+            ],
+          },
+          cuerpo: {
+            title: "Conoce tu Cuerpo",
+            main: "Tu cuerpo es único y especial. Tienes el derecho y la responsabilidad de conocerlo, respetarlo y cuidarlo.",
+            subsections: [
+              {
+                title: "Cambios en la Pubertad",
+                content:
+                  "Durante la pubertad, tu cuerpo experimenta cambios importantes. Estos son completamente normales y ocurren a diferentes ritmos en cada persona.",
+              },
+              {
+                title: "Higiene y Salud",
+                content:
+                  "Mantener una buena higiene es importante para tu salud. Incluye bañarte regularmente, cuidar tu piel y cambiar de ropa limpia.",
+              },
+              {
+                title: "Tu Cuerpo es Tuyo",
+                content:
+                  "Nadie puede tocar tu cuerpo sin tu consentimiento. Si alguien intenta hacerlo sin permiso, puedes y debes decir 'No'.",
+              },
+            ],
+            gallery: [
+              { emoji: "🧬", title: "Biología" },
+              { emoji: "🏃", title: "Actividad Física" },
+              { emoji: "🛁", title: "Higiene Personal" },
+            ],
+          },
+          emociones: {
+            title: "Tus Emociones Importan",
+            main: "Las emociones son una parte importante de lo que significa ser humano. Todos sentimos alegría, tristeza, miedo, amor y muchas más.",
+            subsections: [
+              {
+                title: "Identidad y Género",
+                content:
+                  "La identidad de género es cómo te identificas. Puede ser hombre, mujer, no binario u otra identidad. Todas son válidas.",
+              },
+              {
+                title: "Orientación Sexual",
+                content:
+                  "La orientación sexual es a quién te atrae. Puede ser del mismo género, del género opuesto, ambos o ninguno. Todas las orientaciones son válidas.",
+              },
+              {
+                title: "Gestión Emocional",
+                content:
+                  "Es normal sentir emociones intensas. Busca formas saludables de expresarlas, como hablar con alguien de confianza, escribir o practicar ejercicio.",
+              },
+            ],
+            gallery: [
+              { emoji: "😊", title: "Identidad" },
+              { emoji: "🌈", title: "Diversidad" },
+              { emoji: "💭", title: "Emociones" },
+            ],
+          },
+          consentimiento: {
+            title: "Consentimiento y Límites",
+            main: "El consentimiento es el acuerdo voluntario entre personas. Es fundamental para cualquier interacción, física o emocional.",
+            subsections: [
+              {
+                title: "¿Qué es el Consentimiento?",
+                content:
+                  "Es decir 'sí' o 'no' libremente, sin presión. Puedes cambiar de opinión en cualquier momento.",
+              },
+              {
+                title: "Tus Límites",
+                content:
+                  "Establece límites claros sobre lo que te sientes cómodo o cómoda haciendo. Comunícalos a los demás y respeta los de otros.",
+              },
+              {
+                title: "Abuso y Agresión",
+                content:
+                  "Si alguien te obliga a hacer algo sexual sin tu consentimiento, eso es abuso. Busca ayuda: habla con un adulto de confianza o llama a una línea de ayuda.",
+              },
+            ],
+            gallery: [
+              { emoji: "✋", title: "Límites" },
+              { emoji: "💬", title: "Comunicación" },
+              { emoji: "🛡️", title: "Protección" },
+            ],
+          },
+          autocuidado: {
+            title: "Autocuidado y Salud",
+            main: "Cuidar tu salud física y mental es un acto de amor hacia ti mismo/a.",
+            subsections: [
+              {
+                title: "Salud Física",
+                content:
+                  "Come bien, duerme suficiente, ejercítate regularmente y acude al médico para chequeos. Esto es fundamental para tu bienestar.",
+              },
+              {
+                title: "Salud Mental",
+                content:
+                  "Tu salud mental es tan importante como la física. Si te sientes triste, ansioso o abrumado, busca ayuda profesional.",
+              },
+              {
+                title: "Relaciones Saludables",
+                content:
+                  "Las relaciones de amistad, familia y romance deben basarse en respeto, confianza y comunicación abierta. Aléjate de relaciones tóxicas.",
+              },
+            ],
+            gallery: [
+              { emoji: "💪", title: "Bienestar" },
+              { emoji: "😴", title: "Descanso" },
+              { emoji: "🤝", title: "Relaciones" },
+            ],
+          },
+          galeria: {
+            title: "Galería de Infografías",
+            main: "Recursos visuales educativos sobre los temas de ESI.",
+            gallery: [
+              { emoji: "👥", title: "Diversidad de Identidades" },
+              { emoji: "❤️", title: "Amor y Respeto" },
+              { emoji: "🧠", title: "Salud Mental" },
+              { emoji: "🔬", title: "Cambios Corporales" },
+              { emoji: "📞", title: "Líneas de Ayuda" },
+              { emoji: "🎓", title: "Recursos Educativos" },
+            ],
+          },
+          diccionario: {
+            title: "Diccionario de Emociones",
+            main: "Las emociones son reacciones naturales. Conocerlas te ayuda a entenderte mejor y manejar situaciones de forma saludable.",
+            emotions: [
+              {
+                name: "Alegría",
+                emoji: "😊",
+                definition: "Sentimiento de satisfacción y bienestar.",
+                symptoms:
+                  "Sonrisa, energía, ganas de compartir con otros, relajación.",
+                handling:
+                  "Comparte tu alegría con otros, crea momentos especiales, expresa gratitud.",
+              },
+              {
+                name: "Tristeza",
+                emoji: "😢",
+                definition: "Sentimiento de dolor emocional o pérdida.",
+                symptoms:
+                  "Llanto, falta de energía, pérdida de interés en actividades, quietud.",
+                handling:
+                  "Permite sentir el dolor, habla con alguien de confianza, busca actividades reconfortantes, considera ayuda profesional si persiste.",
+              },
+              {
+                name: "Miedo",
+                emoji: "😨",
+                definition: "Emoción ante una amenaza real o percibida.",
+                symptoms:
+                  "Aceleración del corazón, tensión muscular, parálisis, ganas de escapar.",
+                handling:
+                  "Respira lentamente, identifica la amenaza real, busca apoyo, enfrenta el miedo gradualmente.",
+              },
+              {
+                name: "Ira",
+                emoji: "😠",
+                definition: "Sentimiento intenso de enojo o indignación.",
+                symptoms:
+                  "Mandíbula apretada, puños cerrados, tono de voz elevado, impulso de golpear algo.",
+                handling:
+                  "Respira profundamente, cuéntate hasta 10, sal del lugar, practica ejercicio, comunica lo que te molesta sin agredir.",
+              },
+              {
+                name: "Ansiedad",
+                emoji: "😰",
+                definition: "Preocupación y nerviosismo sobre algo futuro.",
+                symptoms:
+                  "Aceleración del corazón, sudor, inquietud, dificultad para concentrarse, insomnio.",
+                handling:
+                  "Practica meditación o yoga, respira lentamente, limita cafeína, habla tus preocupaciones, busca ayuda si es severa.",
+              },
+              {
+                name: "Vergüenza",
+                emoji: "😳",
+                definition:
+                  "Sentimiento de embarazo o humillación por algo que hiciste o pasó.",
+                symptoms:
+                  "Sonrojarse, agachar la cabeza, deseos de desaparecer, aislamiento.",
+                handling:
+                  "Recuerda que todos cometen errores, aprende de la experiencia, comparte con alguien de confianza, practica la autocompasión.",
+              },
+              {
+                name: "Amor",
+                emoji: "❤️",
+                definition: "Afecto profundo y deseo de bienestar del otro.",
+                symptoms:
+                  "Calidez en el pecho, pensar en el otro, sonrisa, disposición a sacrificarse.",
+                handling:
+                  "Expresa tu amor, dedica tiempo de calidad, muestra aprecio, comunica tus sentimientos.",
+              },
+              {
+                name: "Celos",
+                emoji: "😒",
+                definition:
+                  "Inseguridad ante la posible pérdida de algo o alguien valioso.",
+                symptoms:
+                  "Tensión, preocupación, vigilancia, irritabilidad, desconfianza.",
+                handling:
+                  "Identifica la fuente real de tu inseguridad, comunica sin acusar, confía en la otra persona, trabaja en tu autoestima.",
+              },
+              {
+                name: "Frustración",
+                emoji: "😤",
+                definition:
+                  "Sentimiento ante la imposibilidad de lograr algo deseado.",
+                symptoms: "Enojo, desmotivación, tensión, ganas de abandonar.",
+                handling:
+                  "Tómate un descanso, divide el problema en partes pequeñas, busca alternativas, pide ayuda si es necesario.",
+              },
+              {
+                name: "Seguridad",
+                emoji: "💪",
+                definition: "Confianza en ti mismo y en tus capacidades.",
+                symptoms:
+                  "Postura erguida, voz firme, claridad de propósito, disposición a enfrentar desafíos.",
+                handling:
+                  "Celebra tus logros, aprende de tus fracasos, cultiva tus fortalezas, rodéate de personas que te crean.",
+              },
+            ],
+          },
+        };
+
+        const currentSection = sections[section];
+
+        return (
+          <div className="container">
+            <div className="header">
+              <h1>💚 ESI Inclusiva</h1>
+              <p>Tu guía completa sobre educación sexual integral</p>
+            </div>
+
+            <div className="theme-controls">
+              <button className="theme-btn" onClick={toggleDarkMode}>
+                🌙 Modo Oscuro
+              </button>
+              <button className="theme-btn" onClick={downloadPDF}>
+                📥 Descargar PDF
+              </button>
+            </div>
+
+            <div className="nav-buttons">
+              {Object.keys(sections).map((key) => (
+                <button
+                  key={key}
+                  className={`nav-button ${section === key ? "active" : ""}`}
+                  onClick={() => setSection(key)}
+                >
+                  {key}
+                </button>
+              ))}
+            </div>
+
+            <div className="content">
+              <div id="pdf-content">
+                <h2 className="section-title">{currentSection.title}</h2>
+
+                <p className="section-content">{currentSection.main}</p>
+
+                {currentSection.subsections &&
+                  currentSection.subsections.map((sub, idx) => (
+                    <div key={idx} className="subsection">
+                      <h3>{sub.title}</h3>
+                      <p>{sub.content}</p>
+                    </div>
+                  ))}
+
+                {currentSection.gallery && (
+                  <div className="gallery">
+                    {currentSection.gallery.map((item, idx) => (
+                      <div key={idx} className="gallery-item">
+                        <div className="gallery-image">{item.emoji}</div>
+                        <div className="gallery-caption">{item.title}</div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {currentSection.emotions && (
+                  <div className="emotions-list">
+                    {currentSection.emotions.map((emotion, idx) => (
+                      <div key={idx} className="emotion-item">
+                        <div
+                          className="emotion-header"
+                          onClick={() =>
+                            setExpandedEmotion(
+                              expandedEmotion === idx ? null : idx,
+                            )
+                          }
+                        >
+                          <div className="emotion-emoji">{emotion.emoji}</div>
+                          <div className="emotion-title">{emotion.name}</div>
+                          <div
+                            className={`emotion-toggle ${expandedEmotion === idx ? "open" : ""}`}
+                          >
+                            ▼
+                          </div>
+                        </div>
+                        <div
+                          className={`emotion-content ${expandedEmotion === idx ? "open" : ""}`}
+                        >
+                          <div className="emotion-details">
+                            <p>
+                              <strong>Definición:</strong> {emotion.definition}
+                            </p>
+                            <h4>Síntomas Físicos:</h4>
+                            <p>{emotion.symptoms}</p>
+                            <h4>Cómo Manejarla:</h4>
+                            <p>{emotion.handling}</p>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="action-buttons">
+                <button
+                  className="btn btn-audio"
+                  onClick={() => playAudio(currentSection.main)}
+                >
+                  <span className="emoji-icon">🔊</span>
+                  Escuchar Contenido
+                </button>
+                <button className="btn btn-copy" onClick={copyToClipboard}>
+                  <span className="emoji-icon">📋</span>
+                  Copiar Texto
+                </button>
+              </div>
+
+              {feedback && <div className="feedback show">{feedback}</div>}
+            </div>
+
+            <footer>
+              <p>
+                📚 Educación Sexual Integral • Respectuosa • Inclusiva •
+                Científica
+              </p>
+              <p>
+                Si necesitas ayuda, busca a un adulto de confianza o contacta a
+                los servicios de salud locales.
+              </p>
+            </footer>
+          </div>
+        );
+      }
+
+      ReactDOM.render(<ESIInclusivaApp />, document.getElementById("root"));
+    </script>
+  </body>
+</html>
